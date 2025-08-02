@@ -1,70 +1,55 @@
-import { useState, useEffect } from 'react';
-import { fetchMovies } from '../services/omdbApi';
+import { useEffect, useState } from 'react';
 import SearchBar from '../components/SearchBar';
 import MovieCard from '../components/MovieCard';
-import FilterDropdown from '../components/FilterDropdown';
-import Pagination from '../components/Pagination';
+import { fetchMovies } from '../services/omdbApi';
 
 export default function SearchPage() {
+  const [searchTerm, setSearchTerm] = useState('avengers');
   const [movies, setMovies] = useState([]);
-  const [query, setQuery] = useState('batman');
-  const [type, setType] = useState('');
-  const [page, setPage] = useState(1);
-  const [totalResults, setTotalResults] = useState(0);
-  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false); // 👈 Loading state
+  const [error, setError] = useState(null);
 
-  const handleSearch = (q) => {
-    setQuery(q);
-    setPage(1);
-  };
-
-  const handleFilter = (t) => {
-    setType(t);
-    setPage(1);
+  const handleSearch = async (query) => {
+    setSearchTerm(query);
   };
 
   useEffect(() => {
-    const loadMovies = async () => {
+    const getMovies = async () => {
+      setLoading(true);  // 👈 Start loading
+      setError(null);
       try {
-        const data = await fetchMovies(query, page, type);
-        if (data.Response === 'True') {
-          setMovies(data.Search);
-          setTotalResults(Number(data.totalResults));
-          setError('');
-        } else {
-          setMovies([]);
-          setTotalResults(0);
-          setError(data.Error);
-        }
+        const data = await fetchMovies(searchTerm);
+        setMovies(data);
       } catch (err) {
-        setError('Something went wrong.');
+        setError('Failed to fetch movies.');
+      } finally {
+        setLoading(false); // 👈 End loading
       }
     };
-    loadMovies();
-  }, [query, page, type]);
-
-  const totalPages = Math.ceil(totalResults / 10);
+    getMovies();
+  }, [searchTerm]);
 
   return (
     <div className="p-4">
-      <div className="flex justify-center">
-        <SearchBar onSearch={handleSearch} />
-        <FilterDropdown selectedType={type} onChange={handleFilter} />
-      </div>
-      {error ? (
-        <p className="text-center text-red-500 mt-4">{error}</p>
-      ) : (
-        <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mt-4">
-            {movies.map((movie) => (
-              <MovieCard key={movie.imdbID} movie={movie} />
-            ))}
-          </div>
-          {totalPages > 1 && (
-            <Pagination currentPage={page} totalPages={totalPages} onPageChange={setPage} />
-          )}
-        </>
+      <SearchBar onSearch={handleSearch} />
+      
+      {loading && (
+        <div className="text-center text-xl text-gray-600 my-4 animate-pulse">
+          🔄 Loading movies...
+        </div>
       )}
+
+      {error && (
+        <div className="text-center text-red-500 my-4">
+          {error}
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+        {!loading && movies?.map((movie) => (
+          <MovieCard key={movie.imdbID} movie={movie} />
+        ))}
+      </div>
     </div>
   );
 }
