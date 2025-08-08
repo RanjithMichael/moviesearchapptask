@@ -1,18 +1,18 @@
-function MovieCard({ movie }) {
+
+import { Link } from "react-router-dom";
+
+export default function MovieCard({ movie }) {
   return (
-    <div className="bg-white shadow-md rounded overflow-hidden">
-      <img
-        src={movie.Poster !== "N/A" ? movie.Poster : "https://via.placeholder.com/300x450?text=No+Image"}
-        alt={movie.Title}
-        className="w-full h-72 object-cover"
-      />
-      <div className="p-3">
-        <h2 className="text-lg font-semibold">{movie.Title}</h2>
-        <p className="text-sm text-gray-600">Year: {movie.Year}</p>
-        <p className="text-sm text-gray-600">Type: {movie.Type}</p>
-      </div>
+    <div className="border rounded p-2 shadow hover:shadow-lg transition">
+      <img src={movie.Poster} alt={movie.Title} className="w-full h-64 object-cover" />
+      <h3 className="font-bold mt-2">{movie.Title}</h3>
+      <p className="text-sm text-gray-500">{movie.Year}</p>
+      <Link
+        to={`/movie/${movie.imdbID}`}
+        className="block mt-2 bg-blue-500 text-white px-3 py-1 rounded text-center"
+      >
+        View Details
+      </Link>
     </div>
   );
 }
-
-export default MovieCard;

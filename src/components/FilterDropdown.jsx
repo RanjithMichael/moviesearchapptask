@@ -3,12 +3,12 @@ export default function FilterDropdown({ selectedType, onChange }) {
     <select
       value={selectedType}
       onChange={(e) => onChange(e.target.value)}
-      className="border p-2 rounded ml-2"
+      className="border rounded px-2 py-1"
     >
       <option value="">All</option>
-      <option value="movie">Movie</option>
+      <option value="movie">Movies</option>
       <option value="series">Series</option>
-      <option value="episode">Episode</option>
+      <option value="episode">Episodes</option>
     </select>
   );
 }
